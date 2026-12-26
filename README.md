@@ -1,8 +1,11 @@
 # AI Support Ticket Pipeline
 
-Classifies support tickets with Claude on Google Cloud and stores results in BigQuery.
+Classifies support tickets and stores the results in BigQuery. Built for Claude on Google Cloud.
 
-Flow: raw_tickets (BigQuery) -> Python + Claude -> validation -> enriched_tickets
+## Flows
+- Batch: BigQuery -> Python -> validation -> BigQuery
+- Messaging: Pub/Sub -> Python -> validation -> BigQuery -> dedup view
+- Local Apache Beam: CSV -> classify -> JSON lines
 
 ## Run
 Needs a `support.raw_tickets` table (sample data: tickets.csv).
@@ -10,9 +13,11 @@ Needs a `support.raw_tickets` table (sample data: tickets.csv).
     pip install -r requirements.txt
     export GCP_PROJECT_ID="your-project-id"
     MOCK=1 python enrich.py
+    python -m unittest
 
 ## Status
-Tested end to end in mock mode. Live Claude results are pending model quota.
+Runs in mock mode (fixed fake labels). Claude calls are implemented but have not
+succeeded yet, because the model quota request was refused.
 
-## Next
-Pub/Sub and Dataflow streaming, tests, dashboard, cost tracking.
+## Future work
+Dataflow deployment, dead-letter handling, batch loads, dashboard, cost tracking.
